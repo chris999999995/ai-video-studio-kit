@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# 能力引擎入口。默认本机执行，远端同步须显式指定 CE_HOST。
+#   ce doctor | ce cards build ... | ce video assemble ... | ce patrol run ...
+#   ce sync   只同步代码到 mini
+set -euo pipefail
+
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+VENV="${CE_VENV:-$HOME/.local/share/capeng/venv}"
+HOST="${CE_HOST:-}"
+REMOTE_SRC=".local/share/capeng/src"
+
+sync_remote() {
+  if [[ ! "$HOST" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.@-]*$ ]]; then
+    echo "Remote disabled. Set CE_HOST to a trusted SSH alias." >&2
+    exit 2
+  fi
+  rsync -a --exclude '__pycache__' --exclude '.DS_Store' "$SRC/" "$HOST:$REMOTE_SRC/"
+}
+
+if [[ "${1:-}" == "sync" ]]; then
+  sync_remote
+  echo "已同步到 $HOST:~/$REMOTE_SRC"
+  exit 0
+fi
+
+if [[ -x "$VENV/bin/python" && "${CE_FORCE_REMOTE:-0}" != "1" ]]; then
+  # ~/.local/bin 放最后：只补 node 这类用户级工具（L2 图层渲染要用），不顶替系统命令。
+  # 经 ssh 远程执行时是非登录 shell，PATH 里默认没有它。
+  export PATH="/opt/homebrew/opt/ffmpeg-full/bin:/opt/homebrew/bin:$PATH:$HOME/.local/bin"
+  export PYTHONPATH="$SRC${PYTHONPATH:+:$PYTHONPATH}"
+  export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+  exec "$VENV/bin/python" -m capeng "$@"
+fi
+
+if [[ "${CE_FORCE_REMOTE:-0}" != "1" ]]; then
+  echo "Local Python missing. Set CE_VENV to a virtual environment." >&2
+  exit 2
+fi
+# 远程：引擎目录里的文件改成相对路径，其它已存在的路径改成绝对路径
+args=()
+for a in "$@"; do
+  if [[ -e "$a" ]]; then
+    abs="$(cd "$(dirname "$a")" && pwd -P)/$(basename "$a")"
+    if [[ "$abs" == "$SRC/"* ]]; then a="${abs#"$SRC"/}"; else a="$abs"; fi
+  fi
+  args+=("$a")
+done
+sync_remote
+quoted=""
+for a in "${args[@]}"; do quoted+=" $(printf '%q' "$a")"; done
+exec ssh -o BatchMode=yes "$HOST" "cd ~/$REMOTE_SRC && bash bin/ce$quoted"

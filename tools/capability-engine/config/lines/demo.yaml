@@ -1,0 +1,14 @@
+# 演示线：验证「换业务线只改配置不改代码」。继承知识图卡示例线，只换编号前缀和配色。
+extends: knowledge_cards
+name: 解耦演示
+code: DM
+theme:
+  navy: "#12352B"
+  deep: "#0A221B"
+  paper: "#F4F6EE"
+  panel: "#E4EBDD"
+  orange: "#2FA36B"
+  brown: "#1F7A4E"
+cards:
+  targets: [instagram, x]
+  platform_pages: {}

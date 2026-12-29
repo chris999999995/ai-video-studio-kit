@@ -1,0 +1,64 @@
+{
+ "Wan3.0": {
+  "aliases": [
+   "wan3.0",
+   "wan3.0-video",
+   "wan3.0-video-prime"
+  ],
+  "source": "05",
+  "format": "four_sections",
+  "checks": "wan",
+  "guide": "按 05 的时间戳和参考素材顺序写。走文生视频时不要虚构图片。口播配速与机位听表现形式卡。调用前另核可用参数。"
+ },
+ "happywan": {
+  "aliases": [
+   "HappyWan",
+   "happywan-prime"
+  ],
+  "source": "05b",
+  "format": "four_sections",
+  "checks": "happywan",
+  "guide": "先看05b与本次通道参数。逐镜定首帧、触发与结束状态，分拆复杂接触，口型用已审干声，文字后贴。"
+ },
+ "Seedance-2.5": {
+  "aliases": [
+   "seedance-2.0",
+   "seedance-2.5",
+   "seedance-2.5-flash",
+   "seedance"
+  ],
+  "source": "05c",
+  "format": "four_sections",
+  "checks": "seedance",
+  "guide": "先看05c。2.0限4–15秒、2.5/2.5-flash限4–30秒（flash最高720P）；参考音频仅收mp3/wav且2.0须配参考图；2.5首尾帧画幅须用adaptive。"
+ },
+ "MultiModal-Hua": {
+  "aliases": [
+   "hua 2.6flash",
+   "hua 2.5",
+   "hua2.5flash720p",
+   "hua2.5flash480p",
+   "720fast",
+   "2.0-720p",
+   "480fast",
+   "2.0-480p",
+   "multimodal-hua",
+   "hua-series"
+  ],
+  "source": "05c",
+  "format": "four_sections",
+  "checks": "hua_series",
+  "guide": "先看05c。用@image1/@audio1/@video1各自从1独立编号；注意参考视频时长会叠加计费秒数；按型号守字数上限，提交必绑独立--state防重扣。"
+ },
+ "Kling": {
+  "aliases": [
+   "可灵",
+   "kling",
+   "kling-2.0"
+  ],
+  "source": "05c",
+  "format": "four_sections",
+  "checks": "kling",
+  "guide": "先看05c。人像口播（数字人2–300秒/对口型60秒）与空镜分层装配，同人物口播禁止跨通道混拼；精密产品特写严禁AI凭空生成，改实拍+贴片。"
+ }
+}

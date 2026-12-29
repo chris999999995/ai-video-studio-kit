@@ -1,0 +1,41 @@
+# 业务线：垂类知识图卡示例。只放「这条线和别的线不一样的地方」。
+name: 垂类知识图卡示例
+code: SP                     # 成品编号前缀：CNT-SP-<日期>-<序号>
+lang: zh
+
+theme:                       # 图卡配色与字体（模板里的 CSS 变量）
+  navy: "#0B1F3A"
+  deep: "#071426"
+  paper: "#F7F3EA"
+  panel: "#EFE9DC"
+  orange: "#E06D2B"
+  brown: "#9D4316"
+  font: '"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif'
+
+cards:
+  template: cards/data_card.html.j2
+  targets: [threads, instagram, youtube_community, x]
+  platform_pages:            # 某平台只用其中几页；不写＝全部页
+    x: [2]                   # 12-02 口径：X 主帖只配数据反差卡
+
+video:
+  targets: [tiktok, reels, shorts, fb_feed, x_video]
+  fit: auto                  # auto / cover（裁满）/ blur（模糊底+完整画面）
+  asr_prompt: null           # 默认不用：12-07 实测提示词会被模型当原文吐进字幕
+  subtitle:
+    corrections: {}          # 转写纠错表，例：{错词: 正词}；只改字幕文字，不动画面
+    font: Hiragino Sans GB
+    size: 66
+    max_chars: 13
+    max_seconds: 3.2
+    primary: "#FFFFFF"
+    highlight: "#FFD400"
+    outline: "#000000"
+    outline_width: 5
+    strip_punct: true
+  title:
+    font: Hiragino Sans GB
+    size: 60
+    color: "#FFFFFF"
+    box: "#0B1F3A"
+    default: null

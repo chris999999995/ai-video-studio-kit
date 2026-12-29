@@ -1,0 +1,44 @@
+{
+  "project": {"title": "Light export_equipments · yard footage", "width": 1080, "height": 1920, "fps": 30, "duration": 13.5},
+  "vars": {"fob": "USD 8,500–9,800"},
+  "vars_note": "fob 为演示报价",
+  "shots": [
+    {"id": "yard", "src": "input.mov", "in": 0, "out": 4, "protected": false, "fit": "blur-fit"},
+    {"id": "stock", "src": "input.mov", "in": 4, "out": 9.5, "protected": false, "fit": "blur-fit"},
+    {"id": "return", "src": "input.mov", "in": 9.5, "out": 13.5, "protected": false, "fit": "blur-fit"}
+  ],
+  "locales": {
+    "en": {
+      "vo": [
+        {"id": "stock", "shot": "yard", "start": 0.12, "text": "Light export_equipments in stock."},
+        {"id": "yard", "shot": "yard", "start": 2.05, "text": "Filmed here at the yard."},
+        {"id": "price", "shot": "stock", "start": 0.10, "speed": 1.35, "text": "Guide price, F O B, {fob}.", "caption": "FOB guide price · {fob}"},
+        {"id": "contact", "shot": "return", "start": 0.24, "text": "Ask about a export_equipment on WhatsApp."}
+      ]
+    },
+    "fr": {
+      "vo": [
+        {"id": "stock", "shot": "yard", "start": 0.12, "speed": 1.16, "text": "Camions légers en stock."},
+        {"id": "yard", "shot": "yard", "start": 2.05, "speed": 1.16, "text": "Filmés sur notre parc."},
+        {"id": "price", "shot": "stock", "start": 0.10, "speed": 1.40, "text": "Prix indicatif F O B, {fob}.", "caption": "Prix indicatif FOB · {fob}"},
+        {"id": "contact", "shot": "return", "start": 0.24, "text": "Renseignez-vous sur WhatsApp."}
+      ]
+    },
+    "es": {
+      "vo": [
+        {"id": "stock", "shot": "yard", "start": 0.12, "speed": 1.16, "text": "Camiones ligeros en stock."},
+        {"id": "yard", "shot": "yard", "start": 2.05, "speed": 1.16, "text": "Grabados en nuestro patio."},
+        {"id": "price", "shot": "stock", "start": 0.10, "speed": 1.40, "text": "Precio orientativo F O B, {fob}.", "caption": "Precio orientativo FOB · {fob}"},
+        {"id": "contact", "shot": "return", "start": 0.24, "text": "Consulta por WhatsApp."}
+      ]
+    }
+  },
+  "layers": [
+    {"id": "fob", "template": "fob", "data": {"quote": "FOB · {fob}"},
+     "placements": [{"shot": "stock", "start": 0, "end": 5.5}]},
+    {"id": "cta", "template": "cta", "data": {"label": "WhatsApp"},
+     "placements": [{"shot": "return", "start": 0, "end": 4}]}
+  ],
+  "original": {"sidechain": true},
+  "bgm": {"type": "synth", "gain_db": -25}
+}

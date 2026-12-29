@@ -1,0 +1,67 @@
+<style>
+*{box-sizing:border-box}body{overflow:auto;display:flex;gap:4vw;padding:4vh 6vw;align-items:flex-start;background:#edf1ec;color:#17372a;font:16px/1.55 -apple-system,"PingFang SC",sans-serif}
+canvas{position:sticky;top:4vh;width:min(35vw,50vh);height:auto;border-radius:16px;box-shadow:0 12px 36px #20362a22}
+main{flex:1;max-width:740px} h1{font-family:"Songti SC",serif;margin:0 0 8px;font-size:36px} h3{margin:14px 0 4px}
+button,select,input,textarea{border:1px solid #c5d1c9;padding:10px;border-radius:9px;font:inherit;color:inherit;background:#fffcf6}
+button,select{cursor:pointer}button{padding:6px 13px}button.active,#save{background:#183827;color:white}
+#save{float:right;padding:11px 15px}#nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+label{display:block;margin:8px 0;color:#466250;font-size:14px}input,textarea{display:block;width:100%;color:#10261e;font-size:17px}
+small{color:#607567}#time{accent-color:#c76b41;padding:0}summary{cursor:pointer}details{margin:20px 0 40px}
+@media(max-width:650px){body{display:block}canvas{width:136px;position:relative;top:0;margin-bottom:10px}}
+</style>
+<main>
+<button id="save">保存为新稿</button><h1>逐镜改稿</h1>
+<small>只在本机编辑。保存后双击「一键口播」，选择下载的新稿即可重出。</small>
+<div id="nav"></div><select id="kind"></select>　<small id="tm"></small>
+<input type="range" id="time" min="0" step="0.04">
+<label>栏目标记<input id="tag" maxlength="28"></label><label>标题<input id="headline" maxlength="14"></label>
+<label>画面文案 · 最多三行，每行 18 字以内<textarea rows="3" id="lines"></textarea></label>
+<small>换词用「旧词→新词」。对比镜头首行是原文。预览只画动画和字幕，合成时才加真人。</small>
+<details open><summary>校对本镜原声字幕</summary><div id="captions"></div></details>
+</main>
+<script>
+document.title="逐镜改稿 · 本机口播工厂"
+const data=__PROJECT__,q=id=>document.getElementById(id),all=data.scenes
+let cur=0,offset=0,sub=[]
+for(const [a,b] of data.clips){
+ data.captions.forEach((row,i)=>{const lo=Math.max(row[0],a),hi=Math.min(row[1],b)
+ if(hi-lo>.04)sub.push([offset+lo-a,offset+hi-a,i])})
+ offset+=b-a
+}
+const total=offset+(data.tail||0), end=i=>all[i+1]?.start??total
+for(const [k,label] of Object.entries({hook:'开场',plain:'引文',compare:'对照',words:'换词',notes:'便签',globe:'地球',lock:'锁定',wrap:'收尾'}))q('kind').add(new Option(label,k))
+function preview(){
+ const a=all[cur], t=+q('time').value, row=sub.find(r=>r[0]<=t&&t<r[1])
+ q('tm').textContent=t.toFixed(2)+' 秒 / '+total.toFixed(2)+' 秒'
+ window.paint([{...a,index:cur+1,total:all.length,duration:end(cur)-a.start},t-a.start,row?data.captions[row[2]][2]:'',t/total,t>=offset?data.footer:''])
+}
+function select(i){
+ cur=i
+ const a=all[i],to=end(i)
+ ;[...q('nav').children].forEach((b,j)=>b.className=j===i?'active':'')
+ q('time').min=a.start;q('time').max=(to-.04).toFixed(3);q('time').value=a.start+(to-a.start)*.65
+ q('kind').value=a.kind;q('tag').value=a.tag;q('headline').value=a.title;q('lines').value=a.lines.join('\n')
+ q('captions').replaceChildren()
+ for(const [lo,hi,j] of sub.filter(r=>r[0]<to&&r[1]>a.start)){
+ const el=document.createElement('input'),lab=document.createElement('label')
+ lab.textContent=lo.toFixed(2)+' s';el.value=data.captions[j][2];el.maxLength=24
+ el.onfocus=()=>{q('time').value=Math.max(lo+.04,a.start);preview()}
+ el.oninput=()=>{data.captions[j][2]=el.value;preview()}
+ lab.append(el);q('captions').append(lab)
+ }
+ preview()
+}
+all.forEach((s,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0');b.onclick=()=>select(i);q('nav').append(b)})
+q('time').oninput=preview
+for(const [id,key] of [['headline','title'],['tag','tag'],['lines','lines'],['kind','kind']])q(id).oninput=e=>{
+ all[cur][key]=id==='lines'?e.target.value.split('\n'):e.target.value;preview()
+}
+q('save').onclick=()=>{
+ const i=all.findIndex(s=>!s.title.trim()||s.lines.length>3||s.lines.some(l=>l.length>18||!l.trim()))
+ if(i>=0){select(i);return alert('请检查标题、空行和每行长度。')}
+ if(data.captions.some(r=>!r[2].trim()))return alert('字幕不能为空。')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ a.download='口播改稿-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+select(0)
+</script></body></html>

@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-label="AI Video Studio Kit Production Pipeline Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070812"/>
+      <stop offset="52%" stop-color="#0b0e1e"/>
+      <stop offset="100%" stop-color="#101326"/>
+    </linearGradient>
+    <linearGradient id="dividerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="35%" stop-color="#a78bfa" stop-opacity="0.35"/>
+      <stop offset="68%" stop-color="#34d399" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.14"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="15%" cy="22%" r="36%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="50%" cy="18%" r="38%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRose" cx="88%" cy="25%" r="34%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid32" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#15192e" stroke-width="0.7"/>
+    </pattern>
+    <clipPath id="frameClip">
+      <rect x="0.75" y="0.75" width="1198.5" height="678.5" rx="20"/>
+    </clipPath>
+    <marker id="arrowMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowFeedback" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#fb923c"/>
+    </marker>
+  </defs>
+
+  <!-- Base Frame & Engineering Grid -->
+  <g clip-path="url(#frameClip)">
+    <rect width="1200" height="680" fill="url(#bgGrad)"/>
+    <rect width="1200" height="680" fill="url(#grid32)"/>
+    <rect width="1200" height="680" fill="url(#glowCyan)"/>
+    <rect width="1200" height="680" fill="url(#glowViolet)"/>
+    <rect width="1200" height="680" fill="url(#glowRose)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="678.5" rx="20" fill="none" stroke="#252a42" stroke-width="1.5"/>
+
+  <!-- Header Bar -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <circle cx="52" cy="48" r="11" fill="#fbbf24" fill-opacity="0.18"/>
+    <circle cx="52" cy="48" r="5" fill="#fbbf24"/>
+    <text x="72" y="45" font-size="14.5" font-weight="700" letter-spacing="1.0" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">AI VIDEO STUDIO KIT · PRODUCTION PIPELINE ARCHITECTURE</text>
+    <text x="72" y="67" font-size="12" fill="#94a3b8">五段闭环工程架构 · 定档策划 → 四维编译 → 可插拔出片 → 声画后期 → 轻管家质检与经验回流</text>
+
+    <!-- Right Pill Badge -->
+    <rect x="812" y="31" width="352" height="34" rx="17" fill="#0d1020" stroke="#334155" stroke-width="1.2"/>
+    <rect x="812" y="31" width="352" height="34" rx="17" fill="#fbbf24" fill-opacity="0.06"/>
+    <text x="988" y="52" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.7" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">L0–L5 GRADED · 4D ROUTER · DETERMINISTIC QC</text>
+  </g>
+  <line x1="36" y1="88" x2="1164" y2="88" stroke="url(#dividerGrad)" stroke-width="1.2"/>
+
+  <!-- Connectors Layer (drawn early so arrows never bleed over cards) -->
+  <g fill="none">
+    <!-- Main forward stage connectors -->
+    <line x1="240" y1="274" x2="262" y2="274" stroke="#64748b" stroke-width="2" marker-end="url(#arrowMain)"/>
+    <line x1="471" y1="274" x2="493" y2="274" stroke="#64748b" stroke-width="2" marker-end="url(#arrowMain)"/>
+    <line x1="702" y1="274" x2="724" y2="274" stroke="#64748b" stroke-width="2" marker-end="url(#arrowMain)"/>
+    <line x1="933" y1="274" x2="955" y2="274" stroke="#64748b" stroke-width="2" marker-end="url(#arrowMain)"/>
+
+    <!-- Feedback Flywheel Return Paths -->
+    <!-- Stage 05 down into Flywheel Bus -->
+    <line x1="1062" y1="436" x2="1062" y2="483" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowFeedback)"/>
+    <!-- Flywheel Bus up into Stage 02 & Stage 01 -->
+    <line x1="369" y1="488" x2="369" y2="443" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowFeedback)"/>
+    <line x1="138" y1="488" x2="138" y2="443" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowFeedback)"/>
+    <!-- Horizontal guide rail in the 52px gap -->
+    <line x1="138" y1="462" x2="1062" y2="462" stroke="#fb923c" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="4,4"/>
+  </g>
+
+  <!-- Gap pill label on return rail -->
+  <g>
+    <rect x="478" y="450" width="244" height="24" rx="12" fill="#0d1020" stroke="#fb923c" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="600" y="466" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.8" fill="#fdba74" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">EXPERIENCE &amp; VETO FLYWHEEL</text>
+  </g>
+
+  <!-- ==================== STAGE 01: CYAN ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <!-- Double-rect mask -->
+    <rect x="36" y="114" width="204" height="322" rx="14" fill="#0d1020"/>
+    <rect x="36" y="114" width="204" height="322" rx="14" fill="#083344" fill-opacity="0.34" stroke="#22d3ee" stroke-opacity="0.72" stroke-width="1.4"/>
+    <rect x="52" y="114" width="172" height="3" rx="1.5" fill="#22d3ee"/>
+
+    <rect x="50" y="130" width="38" height="20" rx="10" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="69" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#67e8f9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">01</text>
+    <text x="226" y="144" text-anchor="end" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#67e8f9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FEASIBILITY</text>
+
+    <text x="50" y="176" font-size="15.5" font-weight="700" fill="#f8fafc">定档与审美策划</text>
+    <text x="50" y="196" font-size="10.5" fill="#94a3b8">先定档位与拍法，确认再动稿</text>
+
+    <!-- Sub-module 1.1 -->
+    <rect x="48" y="212" width="180" height="64" rx="8" fill="#090c18" stroke="#22d3ee" stroke-opacity="0.32" stroke-width="1"/>
+    <text x="58" y="233" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">L0–L5 Grade Gate</text>
+    <text x="58" y="252" font-size="10.5" fill="#94a3b8">levels.json 判能力与缺口</text>
+    <text x="58" y="267" font-size="9.5" fill="#67e8f9">拒绝硬套低档 · 透明报边界</text>
+
+    <!-- Sub-module 1.2 -->
+    <rect x="48" y="286" width="180" height="64" rx="8" fill="#090c18" stroke="#22d3ee" stroke-opacity="0.32" stroke-width="1"/>
+    <text x="58" y="307" font-size="11.5" font-weight="600" fill="#e2e8f0">Card 13 单变量审美对照</text>
+    <text x="58" y="326" font-size="10.5" fill="#94a3b8">去标题盲测 · 区分好看与对味</text>
+    <text x="58" y="341" font-size="9.5" fill="#67e8f9">推演与实测分列 · 拒伪结论</text>
+
+    <!-- Sub-module 1.3 -->
+    <rect x="48" y="360" width="180" height="64" rx="8" fill="#090c18" stroke="#22d3ee" stroke-opacity="0.32" stroke-width="1"/>
+    <text x="58" y="381" font-size="11.5" font-weight="600" fill="#e2e8f0">Card 12 参考→原创转译</text>
+    <text x="58" y="400" font-size="10.5" fill="#94a3b8">拆可见依据 · 锁定最小试验</text>
+    <text x="58" y="415" font-size="9.5" fill="#67e8f9">去掉同款包装仍具辨识度</text>
+  </g>
+
+  <!-- ==================== STAGE 02: VIOLET ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <rect x="267" y="114" width="204" height="322" rx="14" fill="#0d1020"/>
+    <rect x="267" y="114" width="204" height="322" rx="14" fill="#2e1065" fill-opacity="0.36" stroke="#a78bfa" stroke-opacity="0.72" stroke-width="1.4"/>
+    <rect x="283" y="114" width="172" height="3" rx="1.5" fill="#a78bfa"/>
+
+    <rect x="281" y="130" width="38" height="20" rx="10" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="300" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ddd6fe" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">02</text>
+    <text x="457" y="144" text-anchor="end" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#c4b5fd" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4D COMPILER</text>
+
+    <text x="281" y="176" font-size="15.5" font-weight="700" fill="#f8fafc">四维选卡与提示词编译</text>
+    <text x="281" y="196" font-size="10.5" fill="#94a3b8">Goal × Form × Quality × Model</text>
+
+    <!-- Sub-module 2.1 -->
+    <rect x="279" y="212" width="180" height="64" rx="8" fill="#090c18" stroke="#a78bfa" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="289" y="233" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">route.py 4D 路由</text>
+    <text x="289" y="252" font-size="10.5" fill="#94a3b8">5 大模型族 · 大小写别名归一</text>
+    <text x="289" y="267" font-size="9" fill="#c4b5fd">Wan · HappyWan · Seedance · Hua · Kling</text>
+
+    <!-- Sub-module 2.2 -->
+    <rect x="279" y="286" width="180" height="64" rx="8" fill="#090c18" stroke="#a78bfa" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="289" y="307" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">validate_prompt.py</text>
+    <text x="289" y="326" font-size="10.5" fill="#94a3b8">@image / @audio / @video 闭合</text>
+    <text x="289" y="341" font-size="9.5" fill="#c4b5fd">参考视频计费叠加自动提醒</text>
+
+    <!-- Sub-module 2.3 -->
+    <rect x="279" y="360" width="180" height="64" rx="8" fill="#090c18" stroke="#a78bfa" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="289" y="381" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">--single-shot 单镜</text>
+    <text x="289" y="400" font-size="10.5" fill="#94a3b8">1.5–15s 补拍 · 纯文本单镜预检</text>
+    <text x="289" y="415" font-size="9.5" fill="#c4b5fd">防负面词诱发与高危动作拦截</text>
+  </g>
+
+  <!-- ==================== STAGE 03: AMBER ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <rect x="498" y="114" width="204" height="322" rx="14" fill="#0d1020"/>
+    <rect x="498" y="114" width="204" height="322" rx="14" fill="#78350f" fill-opacity="0.28" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1.4"/>
+    <rect x="514" y="114" width="172" height="3" rx="1.5" fill="#fbbf24"/>
+
+    <rect x="512" y="130" width="38" height="20" rx="10" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="531" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">03</text>
+    <text x="688" y="144" text-anchor="end" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">GENERATION</text>
+
+    <text x="512" y="176" font-size="15.5" font-weight="700" fill="#f8fafc">可插拔三路径出片</text>
+    <text x="512" y="196" font-size="10.5" fill="#94a3b8">无私有绑定 · 试算授权分离</text>
+
+    <!-- Sub-module 3.1 -->
+    <rect x="510" y="212" width="180" height="64" rx="8" fill="#090c18" stroke="#fbbf24" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="520" y="233" font-size="11.5" font-weight="600" fill="#e2e8f0">Path A · 零配置网页出片</text>
+    <text x="520" y="252" font-size="10.5" fill="#94a3b8">贴入校验稿 · 任选常用网页端</text>
+    <text x="520" y="267" font-size="9.5" fill="#fcd34d">非技术用户开箱即用零门槛</text>
+
+    <!-- Sub-module 3.2 -->
+    <rect x="510" y="286" width="180" height="64" rx="8" fill="#090c18" stroke="#fbbf24" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="520" y="307" font-size="11.5" font-weight="600" fill="#e2e8f0">Path B · providers/ 自带 API</text>
+    <text x="520" y="326" font-size="10.5" fill="#94a3b8">adapter_template + 本地 .env</text>
+    <text x="520" y="341" font-size="9.5" fill="#fcd34d">独立幂等 state 严格防重扣</text>
+
+    <!-- Sub-module 3.3 -->
+    <rect x="510" y="360" width="180" height="64" rx="8" fill="#090c18" stroke="#fbbf24" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="520" y="381" font-size="11.5" font-weight="600" fill="#e2e8f0">Path C · 实拍素材直入后期</text>
+    <text x="520" y="400" font-size="10.5" fill="#94a3b8">精密产品特写与真人原录直进</text>
+    <text x="520" y="415" font-size="9.5" fill="#fcd34d">零生成费 · 保高保真质感</text>
+  </g>
+
+  <!-- ==================== STAGE 04: EMERALD ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <rect x="729" y="114" width="204" height="322" rx="14" fill="#0d1020"/>
+    <rect x="729" y="114" width="204" height="322" rx="14" fill="#064e3b" fill-opacity="0.32" stroke="#34d399" stroke-opacity="0.72" stroke-width="1.4"/>
+    <rect x="745" y="114" width="172" height="3" rx="1.5" fill="#34d399"/>
+
+    <rect x="743" y="130" width="38" height="20" rx="10" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="762" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a7f3d0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">04</text>
+    <text x="919" y="144" text-anchor="end" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">POST ENGINE</text>
+
+    <text x="743" y="176" font-size="15.5" font-weight="700" fill="#f8fafc">工程化声画后期</text>
+    <text x="743" y="196" font-size="10.5" fill="#94a3b8">JSON 时间线 · 确定性装配</text>
+
+    <!-- Sub-module 4.1 -->
+    <rect x="741" y="212" width="180" height="64" rx="8" fill="#090c18" stroke="#34d399" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="751" y="233" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">cn_douyin_kit v2.3</text>
+    <text x="751" y="252" font-size="10.5" fill="#94a3b8">JSON 时间线 · 花字/价格卡</text>
+    <text x="751" y="267" font-size="9.5" fill="#6ee7b7">720P→1080P 升采样微锐化</text>
+
+    <!-- Sub-module 4.2 -->
+    <rect x="741" y="286" width="180" height="64" rx="8" fill="#090c18" stroke="#34d399" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="751" y="307" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">deharsh &amp; -14 LUFS</text>
+    <text x="751" y="326" font-size="10.5" fill="#94a3b8">1.0–3.9 kHz 窄带动态去刺耳</text>
+    <text x="751" y="341" font-size="9.5" fill="#6ee7b7">侧链 BGM 避让 · 0 帧锁口型</text>
+
+    <!-- Sub-module 4.3 -->
+    <rect x="741" y="360" width="180" height="64" rx="8" fill="#090c18" stroke="#34d399" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="751" y="381" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">capability &amp; corner</text>
+    <text x="751" y="400" font-size="10.5" fill="#94a3b8">数据图卡 · 角落圆窗图解合成</text>
+    <text x="751" y="415" font-size="9.5" fill="#6ee7b7">长口播槽位装配 · 批量包装</text>
+  </g>
+
+  <!-- ==================== STAGE 05: ROSE ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <rect x="960" y="114" width="204" height="322" rx="14" fill="#0d1020"/>
+    <rect x="960" y="114" width="204" height="322" rx="14" fill="#881337" fill-opacity="0.32" stroke="#fb7185" stroke-opacity="0.72" stroke-width="1.4"/>
+    <rect x="976" y="114" width="172" height="3" rx="1.5" fill="#fb7185"/>
+
+    <rect x="974" y="130" width="38" height="20" rx="10" fill="#fb7185" fill-opacity="0.18" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="993" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fecdd3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">05</text>
+    <text x="1150" y="144" text-anchor="end" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STEWARD QC</text>
+
+    <text x="974" y="176" font-size="15.5" font-weight="700" fill="#f8fafc">轻管家质检与审片</text>
+    <text x="974" y="196" font-size="10.5" fill="#94a3b8">硬否决拦截 · 提醒不连坐</text>
+
+    <!-- Sub-module 5.1 -->
+    <rect x="972" y="212" width="180" height="64" rx="8" fill="#090c18" stroke="#fb7185" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="982" y="233" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">qc_gate.py v2.3</text>
+    <text x="982" y="252" font-size="10.5" fill="#94a3b8">多帧率多画幅 · 可选合规词表</text>
+    <text x="982" y="267" font-size="9.5" fill="#fda4af">0 黑帧 · 价卡防冲突 · 16 帧图</text>
+
+    <!-- Sub-module 5.2 -->
+    <rect x="972" y="286" width="180" height="64" rx="8" fill="#090c18" stroke="#fb7185" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="982" y="307" font-size="11.5" font-weight="600" fill="#e2e8f0">静音 / 闭眼 / 手机三遍审</text>
+    <text x="982" y="326" font-size="10.5" fill="#94a3b8">Card 10 查因果、语流与遮挡</text>
+    <text x="982" y="341" font-size="9.5" fill="#fda4af">技术通过不替代发布授权</text>
+
+    <!-- Sub-module 5.3 -->
+    <rect x="972" y="360" width="180" height="64" rx="8" fill="#090c18" stroke="#fb7185" stroke-opacity="0.34" stroke-width="1"/>
+    <text x="982" y="381" font-size="11.5" font-weight="600" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Veto vs Advisory</text>
+    <text x="982" y="400" font-size="10.5" fill="#94a3b8">按 (project, version) 独立签收</text>
+    <text x="982" y="415" font-size="9.5" fill="#fda4af">多片回执共存 · --standalone</text>
+  </g>
+
+  <!-- ==================== FLYWHEEL BUS ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+    <rect x="36" y="488" width="1128" height="96" rx="14" fill="#0d1020"/>
+    <rect x="36" y="488" width="1128" height="96" rx="14" fill="url(#busGrad)" stroke="#fb923c" stroke-opacity="0.65" stroke-width="1.3"/>
+
+    <!-- Left bus header -->
+    <rect x="54" y="504" width="76" height="20" rx="10" fill="#fb923c" fill-opacity="0.18" stroke="#fb923c" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="92" y="518" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.6" fill="#fdba74" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">FLYWHEEL</text>
+    <text x="54" y="546" font-size="14.5" font-weight="700" fill="#f8fafc">经验回流与防回归总线</text>
+    <text x="54" y="566" font-size="10.5" fill="#94a3b8">闭环回流至 01 定档策划与 02 编译器</text>
+
+    <!-- Bus Card 1 -->
+    <rect x="312" y="502" width="268" height="68" rx="9" fill="#090c18" stroke="#fb923c" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="326" y="524" font-size="11.5" font-weight="600" fill="#fdba74" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">feedback_log.py · 项目防回归</text>
+    <text x="326" y="544" font-size="10.5" fill="#cbd5e1">按版本链记否决与修复，避免复用废片</text>
+    <text x="326" y="560" font-size="9.5" fill="#94a3b8">就地订正平滑归档 · 仅写任务目录</text>
+
+    <!-- Bus Card 2 -->
+    <rect x="596" y="502" width="268" height="68" rx="9" fill="#090c18" stroke="#fb923c" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="610" y="524" font-size="11.5" font-weight="600" fill="#fdba74" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">content-review v2.1 · 轻管家</text>
+    <text x="610" y="544" font-size="10.5" fill="#cbd5e1">record-note / ack / veto 分级分流</text>
+    <text x="610" y="560" font-size="9.5" fill="#94a3b8">仅阻断未核销 Veto · 自动提醒不锁死</text>
+
+    <!-- Bus Card 3 -->
+    <rect x="880" y="502" width="268" height="68" rx="9" fill="#090c18" stroke="#fb923c" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="894" y="524" font-size="11.5" font-weight="600" fill="#fdba74" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">my-feedback/ · 本地脱敏沉淀</text>
+    <text x="894" y="544" font-size="10.5" fill="#cbd5e1">bundle_feedback.py 生成本地审阅草稿</text>
+    <text x="894" y="560" font-size="9.5" fill="#94a3b8">gitignored 本地隔离 · 零私有素材外泄</text>
+  </g>
+
+  <!-- ==================== LEGEND BAR (>= 26px below lowest box y=584) ==================== -->
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#94a3b8">
+    <rect x="36" y="612" width="1128" height="40" rx="10" fill="#0a0d1a" stroke="#1e243d" stroke-width="1"/>
+
+    <rect x="58" y="627" width="10" height="10" rx="2.5" fill="#22d3ee"/>
+    <text x="74" y="636">01 定档策划</text>
+
+    <rect x="164" y="627" width="10" height="10" rx="2.5" fill="#a78bfa"/>
+    <text x="180" y="636">02 四维编译</text>
+
+    <rect x="270" y="627" width="10" height="10" rx="2.5" fill="#fbbf24"/>
+    <text x="286" y="636">03 三路径出片</text>
+
+    <rect x="388" y="627" width="10" height="10" rx="2.5" fill="#34d399"/>
+    <text x="404" y="636">04 工程后期</text>
+
+    <rect x="494" y="627" width="10" height="10" rx="2.5" fill="#fb7185"/>
+    <text x="510" y="636">05 质检审片</text>
+
+    <rect x="600" y="627" width="10" height="10" rx="2.5" fill="#fb923c"/>
+    <text x="616" y="636">经验与否决回流</text>
+
+    <line x1="744" y1="622" x2="744" y2="642" stroke="#1e243d" stroke-width="1"/>
+
+    <line x1="766" y1="632" x2="796" y2="632" stroke="#64748b" stroke-width="2" marker-end="url(#arrowMain)"/>
+    <text x="806" y="636">主生产流水线</text>
+
+    <line x1="904" y1="632" x2="934" y2="632" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrowFeedback)"/>
+    <text x="944" y="636">闭环防回归回流</text>
+
+    <text x="1144" y="636" text-anchor="end" font-size="10.5" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">v0.3.0 · MIT</text>
+  </g>
+</svg>

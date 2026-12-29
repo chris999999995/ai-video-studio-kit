@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:transparent; }
+  #fob { position:relative; width:1080px; height:1920px; }
+  .quote { position:absolute; left:64px; bottom:600px; padding:24px 40px 28px; color:#fff;
+           background:rgba(10,24,38,.80); border-left:8px solid #fbbf24; border-radius:14px;
+           font:700 48px Arial,sans-serif; }
+  .demo { display:block; margin-bottom:10px; color:#fbbf24; font:600 29px Arial,"PingFang SC",sans-serif; }
+</style>
+</head>
+<body>
+<div id="fob" data-composition-id="fob" data-start="0" data-duration="1" data-width="1080" data-height="1920"
+     data-composition-variables='[{"id":"quote","type":"string","label":"FOB quote","default":"FOB"}]'>
+  <div class="quote"><span class="demo" lang="zh-CN">演示</span><span id="price"></span></div>
+</div>
+<script>
+  document.getElementById("price").textContent = window.__hyperframes.getVariables().quote;
+  window.__timelines = { fob: { duration: () => 1, totalDuration: () => 1, seek: () => {}, pause: () => {} } };
+</script>
+</body>
+</html>

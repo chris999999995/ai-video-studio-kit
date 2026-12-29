@@ -1,0 +1,26 @@
+# 业务线：机械出口示例（英文字幕，FB 主页 + TikTok）
+name: 机械出口示例
+code: EX
+lang: en
+
+video:
+  targets: [tiktok, reels, fb_feed]
+  fit: auto
+  asr_prompt: null
+  subtitle:
+    corrections: {}          # 转写纠错表，例：{错词: 正词}；只改字幕文字，不动画面
+    font: Helvetica Neue
+    size: 60
+    max_chars: 30
+    max_seconds: 3.0
+    primary: "#FFFFFF"
+    highlight: "#FFC400"
+    outline: "#000000"
+    outline_width: 5
+    strip_punct: false
+  title:
+    font: Helvetica Neue
+    size: 58
+    color: "#FFFFFF"
+    box: "#C0392B"
+    default: null

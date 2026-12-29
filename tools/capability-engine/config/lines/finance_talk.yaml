@@ -1,0 +1,26 @@
+# 业务线：财税服务示例（国内抖音、视频号，课程切片与口播）
+name: 财税知识口播示例
+code: FN
+lang: zh
+
+video:
+  targets: [douyin, shipinhao]
+  fit: auto
+  asr_prompt: null           # 默认不用：12-07 实测提示词会被模型当原文吐进字幕
+  subtitle:
+    corrections: {}          # 转写纠错表，例：{错词: 正词}；只改字幕文字，不动画面
+    font: Hiragino Sans GB
+    size: 64
+    max_chars: 12
+    max_seconds: 3.0
+    primary: "#FFFFFF"
+    highlight: "#FFD400"
+    outline: "#1A1A1A"
+    outline_width: 5
+    strip_punct: true
+  title:
+    font: Hiragino Sans GB
+    size: 58
+    color: "#FFFFFF"
+    box: "#B4232A"
+    default: null

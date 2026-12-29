@@ -1,0 +1,58 @@
+# 平台规格表：内容产线按 platforms 出尺寸；巡检按 account_platforms 判读公开页面。
+# safe：字幕、标题避开平台界面的上下安全边距（像素）。
+
+platforms:
+  threads:           {kind: image, size: [1080, 1350]}
+  instagram:         {kind: image, size: [1080, 1350]}
+  youtube_community: {kind: image, size: [1080, 1350]}
+  x:                 {kind: image, size: [1080, 1350]}
+
+  tiktok:    {kind: video, size: [1080, 1920], safe: {top: 230, bottom: 470}}
+  reels:     {kind: video, size: [1080, 1920], safe: {top: 230, bottom: 450}}
+  shorts:    {kind: video, size: [1080, 1920], safe: {top: 230, bottom: 430}}
+  douyin:    {kind: video, size: [1080, 1920], safe: {top: 230, bottom: 470}}
+  shipinhao: {kind: video, size: [1080, 1920], safe: {top: 230, bottom: 430}}
+  fb_feed:   {kind: video, size: [1080, 1350], safe: {top: 110, bottom: 170}}
+  x_video:   {kind: video, size: [1080, 1080], safe: {top: 90, bottom: 130}}
+
+# 巡检判读用的页面特征（小写匹配页面文字）。只做初判，最终结论由人确认。
+account_platforms:
+  common:
+    blocked:   # 登录墙、验证、同意页：一律「遇拦截/需人工核验」，不尝试绕过
+      - captcha
+      - verify you are human
+      - verify you're human
+      - unusual traffic
+      - are you a robot
+      - security check
+      - drag the slider
+      - complete the puzzle
+      - before you continue
+      - log in to continue
+      - sign in to continue
+      - log in to see
+      - sign up to see
+      - you must log in
+      - please log in
+      - 安全验证
+      - 人机验证
+      - 拖动滑块
+      - 完成验证
+      - 请先登录
+      - 登录后查看
+      - 登录以继续
+  youtube:
+    not_found: ["this channel doesn't exist", "this channel does not exist", "this page isn't available",
+                "此频道不存在", "此页面不可用", "此网页无法访问", "404 not found"]
+  tiktok:
+    not_found: ["couldn't find this account", "page not available", "找不到此账号", "找不到这个账号", "页面不可用"]
+    warn: ["出错了 很抱歉", "something went wrong. sorry"]   # 主页能开但作品列表报错 → 无法判定/需人工核验
+    # 注：warn 要按平台写原句。12-07 实测「请稍后重试」这类通用词会命中 YouTube 页面里隐藏的提示模板
+  instagram:
+    not_found: ["sorry, this page isn't available", "the link you followed may be broken"]
+  threads:
+    not_found: ["sorry, this page isn't available", "this profile isn't available"]
+  facebook:
+    not_found: ["this content isn't available right now", "this page isn't available"]
+  x:
+    not_found: ["this account doesn't exist", "account suspended", "this page doesn't exist"]

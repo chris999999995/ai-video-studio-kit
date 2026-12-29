@@ -1,0 +1,74 @@
+{
+  "project": {
+    "title": "Light export_equipments · yard footage · no price · 4:5",
+    "width": 1080,
+    "height": 1350,
+    "fps": 30,
+    "duration": 10.8
+  },
+  "vars": {},
+  "shots": [
+    {
+      "id": "yard",
+      "src": "input.mov",
+      "in": 0,
+      "out": 4,
+      "protected": false,
+      "fit": "crop"
+    },
+    {
+      "id": "stock",
+      "src": "input.mov",
+      "in": 4,
+      "out": 8.0,
+      "protected": false,
+      "fit": "crop"
+    },
+    {
+      "id": "return",
+      "src": "input.mov",
+      "in": 8.0,
+      "out": 10.8,
+      "protected": false,
+      "fit": "crop"
+    }
+  ],
+  "locales": {
+    "en": {
+      "vo": [
+        {
+          "id": "open",
+          "shot": "yard",
+          "start": 0.12,
+          "text": "Used light export_equipments."
+        },
+        {
+          "id": "yard",
+          "shot": "yard",
+          "start": 2.05,
+          "text": "Filmed here at the yard."
+        },
+        {
+          "id": "inspect",
+          "shot": "stock",
+          "start": 0.5,
+          "text": "Photos and live video inspection on request."
+        },
+        {
+          "id": "contact",
+          "shot": "return",
+          "start": 0.2,
+          "text": "Ask for the export_equipment list on WhatsApp."
+        }
+      ]
+    }
+  },
+  "layers": [],
+  "original": {
+    "sidechain": true
+  },
+  "bgm": {
+    "type": "synth",
+    "gain_db": -25
+  }
+}

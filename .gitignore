@@ -1,0 +1,36 @@
+# 密钥与本地配置（严禁提交）
+.env
+.env.*
+!.env.example
+providers/my_provider.py
+*.key
+*.pem
+*.secret
+
+# 视频音频图片与输出产物
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
+output/
+outputs/
+
+# 用户本地反馈账本（升级拉取时不覆盖）
+my-feedback/*
+!my-feedback/.gitkeep
+
+# 运行缓存
+.DS_Store
+._*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+*.log
