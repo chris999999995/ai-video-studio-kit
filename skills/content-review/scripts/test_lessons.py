@@ -1,4 +1,4 @@
-"""Offline tests. Two disposable homes, real mini CLI, no live SSH or operator data."""
+"""Offline tests. Two disposable homes, real primary CLI, no live SSH or operator data."""
 import hashlib
 import json
 import os
@@ -20,7 +20,7 @@ class Review(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = {}
         self.conn = {}
-        for node in ['mini', 'pro']:
+        for node in ['primary', 'secondary']:
             root = Path(temp.name)/node/'.local/share/content-review'
             root.mkdir(parents=True)
             self.root[node] = root
@@ -34,7 +34,7 @@ class Review(unittest.TestCase):
               create table proof(id primary key,version,sha,verified,expires,artifact,asset);
             """)
         self.now = int(time.time())
-        self.report = self.root['mini']/'review.json'
+        self.report = self.root['primary']/'review.json'
         self.messages = []
         self.fake = mock.patch.object(lib, 'remote', self.wire)
         self.fake.start()
@@ -58,7 +58,7 @@ class Review(unittest.TestCase):
                    (uid, 'local version', checksum, self.now-10, self.now+36000, str(artifact), data['sha256']))
         return lib.digest(['feedback', uid])
 
-    def run_cli(self, *argv, batch=None, fail=False, node='mini'):
+    def run_cli(self, *argv, batch=None, fail=False, node='primary'):
         r = subprocess.run([sys.executable, '-B', str(Path(lib.__file__).resolve()), *map(str, argv)],
                            input=json.dumps(batch), capture_output=True, text=True,
                            env={**os.environ, 'HOME': str(self.root[node].parents[2])})
@@ -70,7 +70,7 @@ class Review(unittest.TestCase):
         self.messages.append(batch)
         return self.run_cli('exchange', batch=batch)
 
-    def sync(self, node='pro', state='ok'):
+    def sync(self, node='secondary', state='ok'):
         result = lib.sync(self.root[node], self.conn[node], {'node': node})
         self.assertEqual(result['status'], state)
         return result
@@ -79,9 +79,9 @@ class Review(unittest.TestCase):
         return dict(trigger=2 if uid=='first' else 1, notice=3, action=4, smile=5, shutter=6)
 
     def start(self):
-        uid = self.add('pro', 'first', 'PRIVATE ONE')
-        other = self.add('mini', 'second', 'PRIVATE TWO')
-        self.sync('mini')
+        uid = self.add('secondary', 'first', 'PRIVATE ONE')
+        other = self.add('primary', 'second', 'PRIVATE TWO')
+        self.sync('primary')
         self.sync()
         self.report.write_text(json.dumps(dict(other=other, failed=dict(self.values('first'), smile=1),
                                                corrected=self.values('first'), replay=self.values('second'))))
@@ -94,7 +94,7 @@ class Review(unittest.TestCase):
 
     def test_distribution_and_revisions(self):
         uid = self.start()
-        self.assertEqual(self.run_cli('lookup', 'first', node='pro')['id'], uid)
+        self.assertEqual(self.run_cli('lookup', 'first', node='secondary')['id'], uid)
         self.run_cli('approve', uid, 0, fail=True)
         self.run_cli('propose', uid, 'reaction', 'codex')
         self.run_cli('review', uid, 'codex', self.report, fail=True)
@@ -103,7 +103,7 @@ class Review(unittest.TestCase):
         self.assertEqual(self.sync()['rules'], 0)
         self.approve(uid, 2)
         self.assertEqual(self.sync()['rules'], 1)
-        self.assertEqual(self.run_cli('rules'), self.run_cli('rules', node='pro'))
+        self.assertEqual(self.run_cli('rules'), self.run_cli('rules', node='secondary'))
         self.run_cli('revoke', uid, 2, fail=True)
         self.run_cli('revoke', uid, 5)
         self.assertEqual(self.sync()['rules'], 0)
@@ -111,8 +111,8 @@ class Review(unittest.TestCase):
         self.run_cli('rollback', uid, 6, 5)
         self.assertEqual(self.sync()['rules'], 1)
         self.assertEqual(self.run_cli('history', uid)[-1]['rev'], 7)
-        self.assertEqual(self.run_cli('rules', node='pro')[0]['version'], 7)
-        (self.root['pro']/'first').write_text('changed')
+        self.assertEqual(self.run_cli('rules', node='secondary')[0]['version'], 7)
+        (self.root['secondary']/'first').write_text('changed')
         self.assertEqual(self.sync()['rules'], 0)
         self.run_cli('rollback', uid, 8, 5, fail=True)
 
@@ -120,7 +120,7 @@ class Review(unittest.TestCase):
         uid = self.start()
         self.run_cli('propose', uid, 'reaction', 'agy')
         report = json.loads(self.report.read_text())
-        same = self.add('pro', 'third', 'PRIVATE ONE')
+        same = self.add('secondary', 'third', 'PRIVATE ONE')
         self.sync()
         for change in [dict(other=same), dict(result='通过'), dict(failed=[]),
                        dict(failed=report['corrected']), dict(replay=report['failed'])]:
@@ -130,52 +130,52 @@ class Review(unittest.TestCase):
 
     def test_dedup_conflict_withdrawal(self):
         uid = self.start()
-        self.add('mini', 'first', 'PRIVATE ONE')
-        self.sync('mini')
+        self.add('primary', 'first', 'PRIVATE ONE')
+        self.sync('primary')
         self.assertEqual(len(self.run_cli('list')), 2)
         self.approve(uid, 0)
-        self.add('mini', 'first', 'PRIVATE ONE', 'incompatible evidence')
-        self.assertEqual(self.sync('mini')['rules'], 0)
+        self.add('primary', 'first', 'PRIVATE ONE', 'incompatible evidence')
+        self.assertEqual(self.sync('primary')['rules'], 0)
         self.assertTrue(any(x['conflict'] for x in self.run_cli('list')))
         self.assertEqual(self.run_cli('history', uid)[-1]['state'], 'invalid')
-        self.conn['pro'].execute("update items set status='排除'")
+        self.conn['secondary'].execute("update items set status='排除'")
         self.sync()
         self.assertEqual(self.messages[-1]['drop'], [uid])
 
     def test_offline_and_cache(self):
-        self.add('pro', 'first', 'PRIVATE')
+        self.add('secondary', 'first', 'PRIVATE')
         with mock.patch.object(lib, 'remote', side_effect=subprocess.TimeoutExpired('ssh', 8)):
             self.assertEqual(self.sync(state='offline')['pending'], 1)
-            self.assertTrue((self.root['pro']/'lessons.pending.json').exists())
-            self.assertTrue(self.sync('mini')['cache_valid'])
+            self.assertTrue((self.root['secondary']/'lessons.pending.json').exists())
+            self.assertTrue(self.sync('primary')['cache_valid'])
         self.assertTrue(self.sync()['cache_valid'])
         self.assertIn('put', self.messages[-1])
         self.assertEqual(len(self.messages[-1]['put']), 1)
         self.assertEqual(self.sync()['pending'], 0)
         self.assertFalse(self.messages[-1]['put'])
-        self.assertFalse((self.root['pro']/'lessons.pending.json').exists())
+        self.assertFalse((self.root['secondary']/'lessons.pending.json').exists())
         with mock.patch.object(lib, 'remote', side_effect=subprocess.CalledProcessError(1, 'ssh')):
             self.assertTrue(self.sync(state='offline')['cache_valid'])
-            (self.root['pro']/'rules.jsonl').write_text('{}\n')
+            (self.root['secondary']/'rules.jsonl').write_text('{}\n')
             self.assertFalse(self.sync(state='offline')['cache_valid'])
         self.assertTrue(self.sync()['cache_valid'])
         with mock.patch.object(lib.time, 'time', return_value=self.now+lib.TTL+20):
-            self.assertRaises(ValueError, lib.load_rules, self.root['pro'])
+            self.assertRaises(ValueError, lib.load_rules, self.root['secondary'])
 
     def test_privacy_and_isolation(self):
-        self.add('pro', 'first', 'PRIVATE ONE')
-        self.add('pro', 'unknown', '待归属')
-        self.add('pro', 'skip', 'PRIVATE', topic='PRIVATE')
-        self.add('pro', 'stale', 'PRIVATE')
-        self.conn['pro'].execute("update proof set expires=0 where id='stale'")
-        self.assertEqual(lib.sync(self.root['pro'], None, {})['status'], 'isolated')
+        self.add('secondary', 'first', 'PRIVATE ONE')
+        self.add('secondary', 'unknown', '待归属')
+        self.add('secondary', 'skip', 'PRIVATE', topic='PRIVATE')
+        self.add('secondary', 'stale', 'PRIVATE')
+        self.conn['secondary'].execute("update proof set expires=0 where id='stale'")
+        self.assertEqual(lib.sync(self.root['secondary'], None, {})['status'], 'isolated')
         self.assertEqual(len(self.messages), 0)
         self.sync()
         batch = self.messages[0]
         self.assertEqual(len(batch['put']), 1)
-        for banned in ['PRIVATE', 'first', str(self.root['pro']), 'local version']:
+        for banned in ['PRIVATE', 'first', str(self.root['secondary']), 'local version']:
             self.assertNotIn(banned, lib.encode(batch))
-        self.run_cli('exchange', node='pro', batch=batch, fail=True)
+        self.run_cli('exchange', node='secondary', batch=batch, fail=True)
         self.run_cli('exchange', batch=dict(batch, note='forbidden'), fail=True)
         next(iter(batch['put'].values()))['extra'] = 'forbidden'
         self.run_cli('exchange', batch=batch, fail=True)
@@ -184,7 +184,7 @@ class Review(unittest.TestCase):
         uid = self.start()
         self.approve(uid, 0)
         self.assertEqual(self.sync()['rules'], 1)
-        (self.root['pro']/'first.artifact').write_text('modified')
+        (self.root['secondary']/'first.artifact').write_text('modified')
         with mock.patch.object(lib, 'remote', side_effect=subprocess.TimeoutExpired('ssh', 8)):
             self.assertFalse(self.sync(state='offline')['cache_valid'])
         self.assertEqual(self.sync()['rules'], 0)

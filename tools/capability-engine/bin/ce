@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 能力引擎入口。默认本机执行，远端同步须显式指定 CE_HOST。
 #   ce doctor | ce cards build ... | ce video assemble ... | ce patrol run ...
-#   ce sync   只同步代码到 mini
+#   ce sync   只同步代码到远端（须先设置 CE_HOST）
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"

@@ -35,16 +35,16 @@ def refresh(root,c,node,problems):
     for p in problems:entries.setdefault(key(p),[]).append(key('unreadable'))
     save(root,node,{'stamp':time.time(),'projects':entries,'advisory':advisory})
 def pending(root,node,project,ids):
-    peer=get(root,'pro' if node=='mini' else 'mini')
+    peer=get(root,'secondary' if node=='primary' else 'primary')
     need(-60<=time.time()-peer['stamp']<=7500,'另一机巡检摘要缺失或超两小时，待联网复核')
     return set(peer['projects'].get(key(project),[]))
 
 def live(root,node):
-    import subprocess
-    name='mini' if node=='pro' else 'pro'
+    import os, subprocess
+    name=os.environ.get('CONTENT_REVIEW_PEER_HOST', 'primary' if node=='secondary' else 'secondary')
     try:
         result=subprocess.run(['/usr/bin/ssh','-o','BatchMode=yes','-o','ConnectTimeout=6',
-                               name,'~/.local/bin/content-review peer-status'],
+                               name,'content-review peer-status'],
                               stdin=subprocess.DEVNULL,capture_output=True,timeout=60,check=True)
         need(len(result.stdout)<=lessons.LIMIT,'对端摘要过大')
         data=check(json.loads(result.stdout))

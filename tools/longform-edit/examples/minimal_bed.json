@@ -1,0 +1,17 @@
+{
+  "clean": "stems_clean_48k_stereo.wav",
+  "voice": "stems_voice_48k_stereo.wav",
+  "tracks": {
+    "warm_piano": "bgm_warm_piano_48k_stereo.wav"
+  },
+  "sections": [
+    {
+      "track": "warm_piano",
+      "start": 0.0,
+      "end": 10.0,
+      "db": -16.0,
+      "fade": 0.4
+    }
+  ],
+  "anchors": [3.0, 7.0]
+}

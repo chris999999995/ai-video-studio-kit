@@ -2,16 +2,16 @@
 """AI 短视频全自动后期包装批处理脚本（统一片尾贴图 + ASR 校偏烧录字幕 + 双遍 -14 LUFS 响度统一）。
 
 特点：
-- 不改动原始输入视频；所有中间缓存与成品输出到指定目录（默认 /tmp/dg_terminal_poc/post）。
+- 不改动原始输入视频；所有中间缓存与成品输出到指定目录（默认 ./video-work/post）。
 - 自动调用本机 Google Chrome 无头渲染 1080x1920 透明背景金属质感片尾贴图 PNG（可缓存复用）。
 - 通过本机静态 ffmpeg（带 libass）完成 1080x1920 升格/裁切、末尾 3s 淡入+微缩放叠图、白字黑边字幕烧录、双遍 loudnorm (-14 LUFS) 响度统一与 ebur128 复测。
-- 语音打轴支持连接局域网 GPU 机器（mlx_whisper）或本机 mlx_whisper，并自动读取同名前缀提示词 .md 中的定稿台词进行零错字强制对齐校偏。
+- 语音打轴支持本机 mlx_whisper，并自动读取同名前缀提示词 .md 中的定稿台词进行零错字强制对齐校偏。
 
 用法示例：
   python3 batch_post_package.py \
-    --input /tmp/dg_terminal_poc/raw \
-    --prompts-dir /tmp/dg_terminal_poc/prompts \
-    --output-dir /tmp/dg_terminal_poc/post
+    --input ./video-work/raw \
+    --prompts-dir ./video-work/prompts \
+    --output-dir ./video-work/post
 """
 from __future__ import annotations
 
@@ -28,23 +28,32 @@ import tempfile
 import time
 from pathlib import Path
 
-DEFAULT_FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+_HERE = Path(__file__).resolve()
+REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else _HERE.parent
+for _d in (REPO_ROOT, REPO_ROOT / "core"):
+    _s = str(_d)
+    if _s not in sys.path:
+        sys.path.insert(0, _s)
+
+
+def _default_ffmpeg() -> str:
+    for cand in (
+        os.environ.get("FFMPEG_BIN"),
+        "/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg",
+        shutil.which("ffmpeg"),
+        "/opt/homebrew/bin/ffmpeg",
+    ):
+        if cand and Path(cand).is_file() and os.access(cand, os.X_OK):
+            return cand
+    return "/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg"
+
+
+DEFAULT_FFMPEG = _default_ffmpeg()
 DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-DEFAULT_MINI_HOST = "mini"
-DEFAULT_MINI_PY = "~/.local/share/capeng/venv/bin/python"
 DEFAULT_WHISPER_MODEL = "mlx-community/whisper-large-v3-turbo"
 
 # 兜底纠偏表（未匹配到定稿提示词文件时使用）
 FALLBACK_CORRECTIONS = {
-    "巨深智能": "具身智能",
-    "具深智能": "具身智能",
-    "智起终端": "智启终端",
-    "智企终端": "智启终端",
-    "程妖宁": "诚邀您",
-    "成妖宁": "诚邀您",
-    "陈妖宁": "诚邀您",
-    "东馆": "东莞",
-    "专流动动": "交流活动",
 }
 
 CN_NUM_MAP = {
@@ -195,14 +204,18 @@ ENDCARD_HTML_TEMPLATE = """<!DOCTYPE html>
 def find_ffmpeg(explicit: str | None = None) -> str:
     cands = [explicit] if explicit else []
     cands += [
-        DEFAULT_FFMPEG,
-        shutil.which("ffmpeg"),
+        os.environ.get("FFMPEG_BIN"),
         "/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg",
+        shutil.which("ffmpeg"),
         "/opt/homebrew/bin/ffmpeg",
         "/usr/local/bin/ffmpeg",
     ]
+    seen: set[str] = set()
     for c in cands:
-        if c and Path(c).exists():
+        if not c or c in seen:
+            continue
+        seen.add(c)
+        if Path(c).is_file() and os.access(c, os.X_OK):
             res = subprocess.run([c, "-hide_banner", "-filters"], capture_output=True, text=True)
             if re.search(r"^\s*\S+\s+subtitles\s", res.stdout, re.M):
                 return c
@@ -286,7 +299,7 @@ def render_endcard_png(chrome_bin: str, out_png: Path, l1: str, l2: str, l3: str
     return out_png
 
 
-def run_asr(wav_path: Path, asr_host: str, mini_py: str, model: str) -> dict:
+def run_asr(wav_path: Path, asr_host: str, model: str) -> dict:
     py_code = (
         "import json, sys, mlx_whisper; "
         f"r = mlx_whisper.transcribe(sys.argv[1], path_or_hf_repo={model!r}, "
@@ -300,18 +313,7 @@ def run_asr(wav_path: Path, asr_host: str, mini_py: str, model: str) -> dict:
         res = run_cmd([sys.executable, "-c", py_code, str(wav_path)])
         return json.loads(res.stdout)
 
-    # 通过 stdin 流传 wav 给 mini，免留临时文件，1-2 秒返回 JSON
-    remote_name = f"/tmp/dg_asr_{os.getpid()}_{int(time.time() * 1000)}.wav"
-    run_cmd(["scp", "-q", str(wav_path), f"{asr_host}:{remote_name}"])
-    try:
-        remote_cmd = (
-            'PATH="/opt/homebrew/opt/ffmpeg-full/bin:/opt/homebrew/bin:$PATH" '
-            f'HF_HUB_OFFLINE=1 {mini_py} -c {shlex.quote(py_code)} {shlex.quote(remote_name)}'
-        )
-        res = run_cmd(["ssh", asr_host, remote_cmd])
-        return json.loads(res.stdout)
-    finally:
-        subprocess.run(["ssh", asr_host, f"rm -f {shlex.quote(remote_name)}"], capture_output=True)
+    raise ValueError("仅支持本机打轴")
 
 
 def extract_dialogue_from_prompt(prompt_path: Path) -> list[str]:
@@ -545,7 +547,6 @@ def process_one_video(
     output_dir: Path,
     prompt_path: Path | None,
     asr_host: str,
-    mini_py: str,
     whisper_model: str,
     endcard_dur: float,
     fade_dur: float,
@@ -567,7 +568,7 @@ def process_one_video(
     lm = None
     if meta["has_audio"]:
         run_cmd([ffmpeg, "-hide_banner", "-nostdin", "-y", "-i", str(video_path), "-vn", "-ac", "1", "-ar", "16000", str(wav_path)])
-        transcript = run_asr(wav_path, asr_host, mini_py, whisper_model)
+        transcript = run_asr(wav_path, asr_host, whisper_model)
         transcript_path.write_text(json.dumps(transcript, ensure_ascii=False, indent=2), encoding="utf-8")
         script_lines = extract_dialogue_from_prompt(prompt_path) if prompt_path else None
         cues = build_aligned_cues(transcript, script_lines, dur)
@@ -671,31 +672,29 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="AI 视频全自动后期包装批处理（统一片尾贴图 + 字幕 + -14 LUFS）")
     ap.add_argument("--input", nargs="+", required=True, help="输入 mp4 文件路径或包含 mp4 的目录")
     ap.add_argument("--prompts-dir", default=None, help="定稿提示词 .md 目录（按前缀自动匹配并强制校偏台词）")
-    ap.add_argument("--output-dir", default="/tmp/dg_terminal_poc/post", help="成品 mp4 输出目录")
+    ap.add_argument("--output-dir", default="./video-work/post", help="成品 mp4 输出目录")
     ap.add_argument("--work-dir", default=None, help="中间缓存与抽帧目录（默认同 output-dir/cache）")
     ap.add_argument("--endcard-png", default=None, help="现成 1080x1920 透明贴图 PNG；不传则用 Chrome 自动渲染")
-    ap.add_argument("--line1", default="2026大湾区（东莞）")
-    ap.add_argument("--line2", default="智能终端创新生态交流活动")
-    ap.add_argument("--line3", default="12月9日至10日")
-    ap.add_argument("--line4", default="东莞会展国际酒店")
+    for i in range(1, 5):
+        ap.add_argument(f"--line{i}", default="")
     ap.add_argument("--endcard-dur", type=float, default=3.15, help="片尾贴图显示秒数（默认末尾 3.15s）")
     ap.add_argument("--fade-dur", type=float, default=0.0, help="片尾贴图淡入秒数（默认 0.0 实底硬切防乱码闪现）")
     ap.add_argument("--sub-margin-v", type=int, default=520, help="1080x1920 下字幕距底边距像素（默认 520）")
-    ap.add_argument("--asr-host", default=DEFAULT_MINI_HOST, help="ASR 执行端：mini（SSH）或 local")
-    ap.add_argument("--mini-py", default=DEFAULT_MINI_PY)
+    ap.add_argument("--asr-host", choices=["local"], default="local")
     ap.add_argument("--whisper-model", default=DEFAULT_WHISPER_MODEL)
     ap.add_argument("--ffmpeg", default=None)
     ap.add_argument("--chrome", default=DEFAULT_CHROME)
     args = ap.parse_args()
-
-    ffmpeg = find_ffmpeg(args.ffmpeg)
     inputs = collect_inputs(args.input)
     prompts_dir = Path(args.prompts_dir).expanduser().resolve() if args.prompts_dir else None
     output_dir = Path(args.output_dir).expanduser().resolve()
+    ffmpeg = find_ffmpeg(args.ffmpeg)
     work_dir = Path(args.work_dir).expanduser().resolve() if args.work_dir else (output_dir / "cache")
     output_dir.mkdir(parents=True, exist_ok=True)
     work_dir.mkdir(parents=True, exist_ok=True)
 
+    if not args.endcard_png and not any((args.line1,args.line2,args.line3,args.line4)):
+        ap.error("请指定片尾图或片尾文案")
     if args.endcard_png:
         endcard_png = Path(args.endcard_png).expanduser().resolve()
         if not endcard_png.exists():
@@ -716,7 +715,6 @@ def main() -> int:
             output_dir=output_dir,
             prompt_path=pp,
             asr_host=args.asr_host,
-            mini_py=args.mini_py,
             whisper_model=args.whisper_model,
             endcard_dur=args.endcard_dur,
             fade_dur=args.fade_dur,

@@ -11,7 +11,7 @@ plist=home/'Library/LaunchAgents'/ (label+'.plist')
 master=home/'.local/share/ai-video-studio-kit/skills/content-review'
 script=master/'scripts/review.py'
 target=root/'review.py'
-link=home/'.local/bin/content-review'
+link=Path(os.environ.get('CONTENT_REVIEW_BIN', str(home/'.local'/'bin'/'content-review')))
 def launch(*args):
     return subprocess.run(['/bin/launchctl',*args],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
 def guard(value,err):
@@ -36,7 +36,8 @@ def install(a):
         guard(0<config['since']<=time.time()+3 and config.get('node',a.node)==a.node,'起点或设备角色冲突')
         config['node']=a.node
         for path in a.log:
-            rel=path.resolve(strict=True).relative_to((home/'Documents/工作项目').resolve())
+            projects_dir=Path(os.environ.get('CONTENT_REVIEW_PROJECTS_DIR', str(home/'Documents'/'video-projects')))
+            rel=path.resolve(strict=True).relative_to(projects_dir.resolve())
             guard(path.name=='feedback.jsonl' and path.is_file(),'任务日志错误')
             if rel.parts and rel.parts[0] in ('client-projects','业务项目'):
                 guard(len(rel.parts)>=4,'任务日志错误')
@@ -86,7 +87,7 @@ def install(a):
     subprocess.run([sys.executable,'-B',str(target),'audit'],check=True)
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('node',choices=['mini','pro'])
+    p.add_argument('node',choices=['primary','secondary'])
     p.add_argument('--since',type=float,help='仅新安装有效')
     p.add_argument('--prior',type=Path,help='初版目录，核对后迁移旧链接')
     p.add_argument('--log',type=Path,action='append',default=[])

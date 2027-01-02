@@ -1,12 +1,12 @@
 """Record project review decisions without editing a shared skill."""
 import argparse
-import fcntl
 import hashlib
 import json
-import os
-import shutil
 import subprocess
+import shutil
+import os
 from pathlib import Path
+import fcntl
 
 FIELDS = ("version", "shot", "source", "observation", "change", "scope", "check", "outcome")
 STATES = ("待试", "否决", "样片认可", "技术验证", "发布批准", "投放验证", "撤回")
@@ -64,7 +64,15 @@ if __name__ == "__main__":
     parser.add_argument("record", type=Path)
     args = parser.parse_args()
     try:
-        print(*append_review(args.project, json.loads(args.record.read_text(encoding="utf8"))))
+        record = json.loads(args.record.read_text(encoding="utf8"))
+        digest, status = append_review(args.project, record)
+        print(digest, status)
+        rule = record.get("portrait_rule")
+        if rule and record["outcome"] in ("样片认可", "撤回"):
+            from portrait_feedback import project_rule
+            action = "revoke" if record["outcome"] == "撤回" else "apply"
+            project_rule(args.project, rule, record.get("model"), record.get("model_revision"),
+                         action, record["source"], event=digest)
         context = feedback_context(args.project)
         if context is not None:
             print(json.dumps(context, ensure_ascii=False))

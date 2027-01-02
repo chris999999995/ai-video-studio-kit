@@ -18,7 +18,7 @@ ROOT = Path.home() / '.local/share/content-review'
 TTL = 86400
 LIMIT = 8 * 1024 * 1024
 SSH = ['/usr/bin/ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5',
-       'mini', '~/.local/bin/content-review-lessons exchange']
+       os.environ.get('CONTENT_REVIEW_HUB_HOST', 'primary'), 'content-review-lessons exchange']
 # No free-form text from a ledger, report or network response becomes a rule.
 BOOK = {
     'reaction': ('表演时序', '反应镜头先呈现触发，再让人物察觉，动作后出现笑容，最后落快门。',
@@ -247,7 +247,7 @@ def registry(root, node=None, batch=None, action=None):
     folder.mkdir(mode=0o700, exist_ok=True)
     with locked(folder/'lock'):
         path = folder/'state.json'
-        db = read(path, {'sources': {'mini': {}, 'pro': {}}, 'version': 0, 'log': {}})
+        db = read(path, {'sources': {'primary': {}, 'secondary': {}}, 'version': 0, 'log': {}})
         if batch is not None:
             validate(batch)
             rows = dict(db['sources'][node])
@@ -332,19 +332,19 @@ def load_rules(root):
 def remote(batch):
     validate(batch)
     import peer
-    payload = {'summary':peer.get(ROOT,'pro'),'batch':batch}
+    payload = {'summary':peer.get(ROOT,'secondary'),'batch':batch}
     reply = subprocess.run(SSH, input=encode(payload).encode(), stdout=subprocess.PIPE,
                            stderr=subprocess.DEVNULL, timeout=8, check=True)
     require(len(reply.stdout) <= LIMIT)
     data=json.loads(reply.stdout)
-    peer.save(ROOT,'mini',data['summary'])
+    peer.save(ROOT,'primary',data['summary'])
     return data['response']
 
 
 def sync(root, conn, config):
     result = dict(status='isolated', pending=0, cache_valid=False, version=0, rules=0)
     node = config.get('node')
-    if node not in ('mini', 'pro'):
+    if node not in ('primary', 'secondary'):
         return result
     try:
         with locked(root/'lessons.lock'):
@@ -362,10 +362,10 @@ def sync(root, conn, config):
             validate(batch)
             atomic(out, encode(batch))
             try:
-                response = registry(root, node, batch) if node == 'mini' else remote(batch)
+                response = registry(root, node, batch) if node == 'primary' else remote(batch)
             except Exception:
                 # An offline retraction must not leave a previously approved rule usable locally.
-                if node == 'pro' and (batch['drop'] or known.keys() & batch['put'].keys()):
+                if node == 'secondary' and (batch['drop'] or known.keys() & batch['put'].keys()):
                     (root/'rules.meta.json').unlink(missing_ok=True)
                 raise
             if isinstance(response, dict) and 'resync' in response:
@@ -373,7 +373,7 @@ def sync(root, conn, config):
                 require(isinstance(ids, list) and all(map(hex_id, ids)))
                 atomic(ack, encode(dict.fromkeys(ids)))
                 raise ValueError()
-            if node == 'pro':
+            if node == 'secondary':
                 cache(root, response)
             atomic(ack, encode(rows))
             out.unlink(missing_ok=True)
@@ -416,7 +416,7 @@ def cli():
         return dict(node=node, version=obj['version'], expires=obj['expires'], rules=len(obj['rules']))
     if args.cmd == 'rules':
         return load_rules(ROOT)
-    require(node == 'mini')
+    require(node == 'primary')
     if args.cmd == 'exchange':
         data = sys.stdin.buffer.read(LIMIT+1)
         require(len(data) <= LIMIT)
@@ -424,9 +424,9 @@ def cli():
         if set(request)=={'summary','batch'}:
             import peer
             validate(request['batch'])
-            peer.save(ROOT,'pro',request['summary'])
-            return dict(summary=peer.get(ROOT,'mini'),response=registry(ROOT,'pro',request['batch']))
-        return registry(ROOT, 'pro', request)
+            peer.save(ROOT,'secondary',request['summary'])
+            return dict(summary=peer.get(ROOT,'primary'),response=registry(ROOT,'secondary',request['batch']))
+        return registry(ROOT, 'secondary', request)
     return registry(ROOT, action=args)
 
 

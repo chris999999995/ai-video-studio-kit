@@ -1,8 +1,8 @@
 """Resolve a job into a local reading plan and explicit review questions. Never calls a model."""
 import json
-import os
-import shutil
 import subprocess
+import shutil
+import os
 import sys
 from pathlib import Path
 
@@ -83,6 +83,20 @@ def resolve(path):
     if 'single_shot' in j and not isinstance(j['single_shot'], bool):
         raise ValueError('single_shot 须为布尔值')
     checks = list(quality['checks'])
+    portrait = j.get('portrait', j['form'] in ('口播','长口播装配','微剧情'))
+    if portrait:
+        from portrait_feedback import decisions
+        revision = str(j.get('model_revision') or 'unknown')
+        rules, retest = decisions(f.parent, canonical_model, revision) if f.name != 'stdin' else ([], [])
+        if retest:
+            checks.append("模型版本变化，先复测旧修正 " + ", ".join(retest))
+    if j.get('speech_pace') == 'natural' or (
+            portrait and 'natural_pace' in rules and form['profile'] == 'host'
+            and form.get('rate') and 'speech_pace' not in j):
+        if form['profile'] != 'host' or not form.get('rate'):
+            raise ValueError('自然语速档适用于口播任务')
+        form = dict(form, rate=[0, 5.5])
+        checks.append('自然口播先按平均每秒最多5.5字试排。超出先删重复话，给重音留停顿。逐句听样，镜头内拥挤要单独调整。')
     if quality['reference']:
         ref = j.get('reference')
         if not isinstance(ref, dict) or not isinstance(ref.get('file'), str) or not (f.parent / ref['file']).is_file():
@@ -141,6 +155,16 @@ def resolve(path):
             "生成": "先对照参考、基准、首个应用。锁定实物，每次只测一个变化",
             "后期": "比较并排，决定聚焦，验证放大，必要时回扣。分看语音、字幕和结果",
             "验收": "去包装辨共同点，单看认产品或行为，对照事实，删重复例",
+        }
+    if portrait:
+        result['portrait_profile'] = dict(model=canonical_model, revision=revision,
+                                          rules=rules, retest=retest)
+        result['真人样片核对'] = {
+            '定妆': '对照本人自然抓拍的眼睑、眉高、嘴角、纹理和左右差异。保留真实特征，禁止人为造缺陷或过度对称修饰。',
+            '大陆日常写实': '默认手机主摄1x，近景退后用2x。眼平、自然透视、边缘不拉脸，环境可读。核对实际窗光、顶光、墙面反射和肤色，避免棚拍重虚化。客户另定风格优先。',
+            '动作': '先试最难的短句。静音查嘴角外扯、脸颊和下颌跳动，开声查闭唇音、停顿和收口。异常回看原片，长句备工位或随行镜。',
+            '后期': '逐镜记录人像轻修与光影实际开关，证据和微距保护。回读字幕和口播，标记动作、台词、节拍切点与音乐入退；对比已通过版，检查邻镜与音轨。',
+            '复验': '保留时间点、失败与采用片段、下一次能否自动检测。先本地测量，再只看异常段。未验标为未验，审美取舍按客户隔离。'
         }
     if "shots" in j:
         if not isinstance(j["shots"], list):

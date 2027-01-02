@@ -3,11 +3,12 @@
 """
 AI 短视频提示词机器校验器 (validate_prompt.py) v1.12.0
 
+v1.12.0（2026-12-29）：
 - 多模态引用语法兼容：参考图（图片1=/图1=/@图片1=/@image1=）、参考音频（音频1=/@音频1=/@audio1=）、
   参考视频（视频1=/@视频1=/@video1=）均校验从 1 连续编号与声明/引用闭合；引用参考视频输出计费叠加提醒。
 - 单镜补拍轻量模式（--single-shot / 任务单 single_shot: true / 形式「单镜补拍」）：
   允许 1.5–15 秒四段式单镜或免四段标题的纯文本单镜，照常执行模板花括号、负面词诱发、模型高危动作与字数上限检查。
-- 5 大模型族专属预检：wan、happywan（含 5 项防翻车规则）、seedance（4–15/30s 时长、首尾帧 adaptive、音频格式）、
+- 新增模型专属预检：happywan（含 5 项防翻车规则）、seedance（4–15/30s 时长、首尾帧 adaptive、音频格式）、
   hua_series（按型号检查 4000 / 15000 字上限）、kling（精密产品特写红线）。
 """
 
@@ -45,12 +46,12 @@ NEGATIVE_VISUAL_TRIGGER_RE = re.compile(
     r"[^，。；\n]{0,12}(?:不进入画面|不要出现|不出现|禁止出现|不采用|不要|禁止|移除|去掉|消除))"
 )
 
-# 分论点序数词后漏停顿标点拦截（防配音连读不断气）
+# 分论点序数词后漏停顿标点拦截（防配音连读不断气 · v1.2 新增）
 ORDINAL_MISSING_PUNCT_RE = re.compile(
     r"(?:^|[，。！？；：、])(第[一二三四五六七八九十]+(?:步|类)?|[一二三四五]是)(?![，、：:步类个件条次批天年时间人名家种笔位款项句镜轮层关眼遍回排份期季月])"
 )
 
-# 85 分下限门禁正则
+# v1.3 85 分下限门禁正则
 FIXED_CAMERA_RE = re.compile(r"(固定机位|机位固定|镜头固定|定机位)")
 SHOT1_PERSON_RE = re.compile(r"(@图片1|@image1|女会计|男顾问|女顾问|女主管|顾问|会计|主管|主播|店长|老板|人物|女性|男性)", re.IGNORECASE)
 SHOT1_ATTIRE_RE = re.compile(r"(身穿|穿着|外搭|西装|衬衫|外套|针织|卫衣|毛衣|连衣裙|工装|围裙|制服|T恤|上衣)")
@@ -62,7 +63,7 @@ PAPER_INK_RE = re.compile(r"(表格线|手写墨迹|示意字符|墨迹)")
 GRADED_PAUSE_RE = re.compile(r"(0\.35|0\.4|0\.5|零点三五|零点四|零点五)")
 SHOT_BREATH_RE = re.compile(r"(略停半拍|停半拍|自然换气|换气后再切|略停[^。；\n]{0,8}切镜)")
 
-# 多模态引用正则（兼容 图片1=/图1=/@图片1=/@image1=、音频1=/@音频1=/@audio1=、视频1=/@视频1=/@video1=）
+# 双通道多模态引用正则（兼容 图片1=/图1=/@图片1=/@image1=、音频1=/@音频1=/@audio1=、视频1=/@视频1=/@video1=）
 _UNIT_GUARD = r"(?![0-9]|\s*(?:秒|分钟|帧|幅|个|条|段|[pPkK]|MB|MiB|GB|fps|FPS|Hz|bps|[xX×:]\d))"
 IMG_DECL_RE = re.compile(r"(?:@?(?:图片|图)|@image)(\d+)\s*[=＝]", re.IGNORECASE)
 IMG_REF_RE = re.compile(rf"(?:@(?:图片|图|image)(\d+)|(?:图片|图)(\d+){_UNIT_GUARD})", re.IGNORECASE)
@@ -211,7 +212,7 @@ def _run_model_specific_checks(
         if char_len > 20000:
             errors.append(f"[字数超限] HappyWan 提示词上限 20000 字（多模态网关），当前 {char_len} 字")
         elif char_len > 5000:
-            warnings.append(f"[字数通道提醒] 当前提示词 {char_len} 字，超出标准网关 5000 字上限（多模态网关 happywan 上限 20000 字）")
+            warnings.append(f"[字数通道提醒] 当前提示词 {char_len} 字，超出 标准网关 通道 5000 字上限（多模态网关 happywan 上限 20000 字）")
         return
 
     if model_checks == "wan":
@@ -244,17 +245,17 @@ def _run_model_specific_checks(
             errors.append("[声音段自伤词] 【声音】段出现了『-20dB』自造音量词（实测会导致环境音/BGM异常，必须删除）")
 
         if char_len > 5000:
-            errors.append(f"[字数超限] Wan3.0（标准网关）提示词上限 5000 字，当前 {char_len} 字")
+            errors.append(f"[字数超限] Wan3.0（标准网关 通道）提示词上限 5000 字，当前 {char_len} 字")
 
         if not plain_single_shot:
-            # 镜1首帧服装双重正面锚定检查
+            # 8.2 镜1首帧服装双重正面锚定检查
             if re.search(r"(服装|西装|衬衫|外套|针织|工装|围裙)", sec_global) and SHOT1_PERSON_RE.search(shots[0]["text"]):
                 if not SHOT1_ATTIRE_RE.search(shots[0]["text"]):
                     errors.append(
                         "[缺镜1服装双重锚定(85分下限拦截)] 镜1人物出场描述未正面复述目标服装（如『身穿……衬衫与……西装外套』），存在首帧漏换衣风险（05卡第五节）"
                     )
 
-            # 镜间换气与分级停顿检查（多镜口播，单镜补拍模式跳过）
+            # 8.3 镜间换气与分级停顿检查（多镜口播，单镜补拍模式跳过）
             if not single_shot:
                 spoken_shots = [s for s in shots if s["dialogue"]]
                 if len(spoken_shots) >= 3:
@@ -272,7 +273,7 @@ def _run_model_specific_checks(
                             "[缺抢句禁令(85分下限拦截)] 【声音】段『禁止』行缺少『跨镜无缝抢句』条款（05卡三.4）"
                         )
 
-            # B 类内容纸面空纸防回归拦截
+            # 8.5 B 类内容纸面空纸防回归拦截
             if EMPTY_PAPER_RE.search(sec_global + "\n" + sec_shots) and not PAPER_INK_RE.search(sec_global + "\n" + sec_shots):
                 errors.append(
                     "[内容纸面空纸假(85分下限拦截)] 检测到『素面文件/素面纸』且未写『浅灰表格线与手写墨迹』，成片会变纯白空纸露假（05卡第七节）"
@@ -640,7 +641,7 @@ def validate_prompt(
             if clean_len > 24 or shot_rate > 7.8:
                 warnings.append(
                     f"[人味配速提醒] 第 {s['index']} 镜台词达 {clean_len} 字 ({shot_rate:.2f}字/s)，略偏挤赶稿；"
-                    "建议 1–3 镜均匀控制在 19–22 字以达自然连贯语速（01卡㉘）"
+                    "建议 1–3 镜均匀控制在 19–22 字以达 P36 级自然连贯语速（01卡㉘）"
                 )
             if s["index"] <= 3:
                 inner_dlg = re.sub(r"[。！？!?…]+$", "", dlg.strip())
@@ -688,6 +689,7 @@ def main():
     parser.add_argument("--single-shot", action="store_true", help="单镜补拍轻量模式（1.5–15 秒，支持四段式或纯文本单镜）")
     parser.add_argument("--model", type=str, default=None, help="显式指定模型名（未传 --job 时生效，支持别名自动归一）")
     parser.add_argument("--job", type=Path, help="四维选卡任务 JSON。省略时使用原校验方式")
+    parser.add_argument('--portrait-out', type=Path, help='输出校验通过的真人四段式提示词')
     args = parser.parse_args()
 
     def supplied(k):
@@ -747,6 +749,12 @@ def main():
         sys.exit(2)
 
     text = path.read_text(encoding="utf-8")
+    if args.portrait_out:
+        if not task or 'portrait_profile' not in task:
+            parser.error('--portrait-out 需要带真人出镜的 --job')
+        from portrait_feedback import compile_prompt
+        text = compile_prompt(text, task['portrait_profile'])
+        print('真人提示词', task['portrait_profile'])
     ok, errors, warnings, stats = validate_prompt(
         text,
         duration=args.duration,
@@ -793,6 +801,9 @@ def main():
         print(f"❌ ERROR: {e}")
 
     if ok:
+        if args.portrait_out:
+            with args.portrait_out.open('x', encoding='utf-8') as target:
+                target.write(text)
         print("✅ ALL CHECKS PASSED (机器校验全绿通过)" if not args.job else "提示词检查通过，成片待验")
         sys.exit(0)
     else:

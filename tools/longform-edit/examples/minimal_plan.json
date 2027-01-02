@@ -1,0 +1,47 @@
+{
+  "title": "手冲咖啡创意短片（虚构示例）",
+  "fps": 30,
+  "width": 720,
+  "height": 1280,
+  "audio": "minimal_plan.wav",
+  "shots": [
+    {
+      "file": "shot_01_beans.mp4",
+      "start": 0.0,
+      "frames": 90,
+      "zoom": 1.0
+    },
+    {
+      "file": "shot_02_pour.mp4",
+      "start": 0.5,
+      "frames": 120,
+      "zoom": 1.08
+    },
+    {
+      "file": "shot_03_cup.mp4",
+      "start": 0.0,
+      "frames": 90,
+      "zoom": 1.0
+    }
+  ],
+  "edit_sections": [
+    {
+      "start": 0.0,
+      "end": 3.0,
+      "purpose": "特写豆粒落入滤杯建立晨间氛围",
+      "sound": "纯环境水滴声，无人声"
+    },
+    {
+      "start": 3.0,
+      "end": 7.0,
+      "purpose": "绕圈注水展示咖啡粉隆起变化",
+      "sound": "旁白进入，BGM 在 3.0s 踩点淡入并随人声闪避"
+    },
+    {
+      "start": 7.0,
+      "end": 10.0,
+      "purpose": "端起玻璃壶迎向晨光收束留白",
+      "sound": "尾句收束，BGM 柔和抬升后自然淡出"
+    }
+  ]
+}

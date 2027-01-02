@@ -34,6 +34,43 @@ class Kit(unittest.TestCase):
             if example.startswith("02"):
                 self.assertTrue({"12", "13"} <= {name[:2] for name in cards})
 
+    def test_portrait_feedback_project_scoped(self):
+        base = Path("skills/video-prompt-compiler/scripts")
+        with tempfile.TemporaryDirectory() as folder:
+            proj = Path(folder)
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(base / "portrait_feedback.py"),
+                    str(proj),
+                    "apply",
+                    "natural_pace",
+                    "--model",
+                    "*",
+                    "--revision",
+                    "*",
+                    "--evidence",
+                    "sample-check",
+                ],
+                check=True,
+                capture_output=True,
+            )
+            ledger = proj / "portrait-feedback.jsonl"
+            self.assertTrue(ledger.is_file())
+            self.assertIn("natural_pace", ledger.read_text(encoding="utf-8"))
+
+    def test_longform_edit_cli_and_edit_integrity_present(self):
+        self.assertTrue(Path("tools/cn_douyin_kit/edit_integrity.py").is_file())
+        self.assertTrue(Path("tools/longform-edit/arrange_bed.py").is_file())
+        res = subprocess.run(
+            [sys.executable, "tools/longform-edit/long_edit.py", "--help"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        for sub in ("assemble", "verify", "mix"):
+            self.assertIn(sub, res.stdout)
+
     def test_review_notes_stay_out_of_reference_cards(self):
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "skills/video-prompt-compiler/scripts/record_feedback.py"

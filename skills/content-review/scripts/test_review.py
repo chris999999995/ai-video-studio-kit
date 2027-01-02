@@ -36,7 +36,7 @@ class Sandbox:
     def __init__(self, tmp, project, sid, prebound=False):
         self.h = Path(tmp)
         self.project = project
-        self.work = self.h / "Documents/工作项目" / project
+        self.work = self.h / "Documents/video-projects" / project
         self.r = self.h / ".local/share/content-review"
         for folder in self.work, self.r:
             folder.mkdir(parents=True)
@@ -222,9 +222,9 @@ def test_scoping():
         s.run("audit")
         check(len(lines(s.local))==1 and lines(s.local)[0]['source'].endswith("#0"),"配音或工具误判")
         uid=lines(s.local)[0]['feedback_id']
-        peer.save(s.r,"mini",{"stamp":time.time(),"projects":{peer.key(s.project):[peer.key(uid)]}})
-        check(peer.pending(s.r,"pro",s.project,[uid]),"同编号异机不得代签")
-        check(not peer.pending(s.r,"pro","别的项目",[]),"跨项目误阻")
+        peer.save(s.r,"primary",{"stamp":time.time(),"projects":{peer.key(s.project):[peer.key(uid)]}})
+        check(peer.pending(s.r,"secondary",s.project,[uid]),"同编号异机不得代签")
+        check(not peer.pending(s.r,"secondary","别的项目",[]),"跨项目误阻")
         print("PASS 配音识别、工具讨论过滤、另一机同编号待核也阻断")
 
 
@@ -232,7 +232,7 @@ def test_light_steward_v210():
     import peer, sqlite3
     with tempfile.TemporaryDirectory() as tmp:
         h = Path(tmp)
-        base = h / "Documents/工作项目"
+        base = h / "Documents/video-projects"
         r = h / ".local/share/content-review"
         r.mkdir(parents=True)
         save(r / "config.json", dict(since=0, projects={}))
@@ -430,8 +430,8 @@ def test_light_steward_v210():
         adv2 = json.loads(run("record-note", "茶器样片", "下个版本可以试试更明亮的配色"))
         with sqlite3.connect(str(r / "ledger.sqlite")) as conn:
             conn.row_factory = sqlite3.Row
-            peer.refresh(r, conn, "pro", set())
-        p_data = peer.get(r, "pro")
+            peer.refresh(r, conn, "secondary", set())
+        p_data = peer.get(r, "secondary")
         check(not p_data["projects"].get(peer.key("茶器样片")), "advisory 误进入对端阻断集")
         check(peer.key(adv2["id"]) in p_data.get("advisory", {}).get(peer.key("茶器样片"), []),
               "advisory 未进入对端提醒集")
@@ -439,8 +439,8 @@ def test_light_steward_v210():
         run("veto", adv2["id"], "配色太暗必须改亮")
         with sqlite3.connect(str(r / "ledger.sqlite")) as conn:
             conn.row_factory = sqlite3.Row
-            peer.refresh(r, conn, "pro", set())
-        p_data2 = peer.get(r, "pro")
+            peer.refresh(r, conn, "secondary", set())
+        p_data2 = peer.get(r, "secondary")
         check(peer.key(adv2["id"]) in p_data2["projects"].get(peer.key("茶器样片"), []),
               "veto 未进入对端阻断集")
         print("PASS 轻管家模式：advisory 不阻断、veto 严格阻断、record-note/ack/veto、--standalone MP4、同项目 v1/v2 双回执共存有效")

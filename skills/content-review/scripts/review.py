@@ -8,7 +8,7 @@ from decisions import need
 
 H=Path.home()
 R=H/'.local/share/content-review'
-BASE=H/'Documents/工作项目'
+BASE=Path(os.environ.get('CONTENT_REVIEW_PROJECTS_DIR', str(H/'Documents'/'video-projects')))
 CONTAINERS={'client-projects','业务项目'}
 SYSTEM_EXCLUDED={'ops-system','系统运维'}
 FOREVER=3650*86400
@@ -136,7 +136,7 @@ def known():
    ordered=sorted(directories)
    write_if_changed(cache,dump({'names':ordered}))
    n.update(ordered)
-  elif node in ('pro','mini'):accessible=False
+  elif node in ('secondary','primary'):accessible=False
  except PermissionError:accessible=False
  if not accessible and cache.is_file():n.update(decisions.load(cache)['names'])
  return (n-{'待归属'}-CONTAINERS)-(SYSTEM_EXCLUDED-explicit)
@@ -368,8 +368,8 @@ def active_rules():
  return lessons.load_rules(R) if conf.get('node') else []
 
 def peer_pending(project,ids,allow_offline=False):
- peerfile=project_log(project,'mini' if node=='pro' else 'pro')
- if node not in ('pro','mini'):return []
+ peerfile=project_log(project,'primary' if node=='secondary' else 'secondary')
+ if node not in ('secondary','primary'):return []
  remote=[]
  try:
   remote=list(peer.pending(R,node,project,ids))
@@ -442,7 +442,7 @@ def scan(force=False,sync=False):
  c.commit()
  try:
   if sync:
-   if node in ('pro','mini'):
+   if node in ('secondary','primary'):
     failed=set(project_errors)
     for rr in c.execute("select project,origin from items where status!='排除' and coalesce(level,'advisory')='veto'"):
      if rr['origin'].split('#')[0] not in stats['seen']:failed.add(rr['project'])
@@ -505,7 +505,7 @@ def review(project,version,src,p,health,stats,verify=False,allow_offline=False):
  need(project not in ({'待归属'}|CONTAINERS) and project in names,'未知项目')
  need(not health['项目异常'].get(project),'反馈文件异常')
  rules=[]
- if node in ('mini','pro'):
+ if node in ('primary','secondary'):
   if health['经验'].get('status')=='ok':
    need(health['经验'].get('cache_valid'),'经验库离线或过期，请重试')
    rules=active_rules()
@@ -571,7 +571,7 @@ def review(project,version,src,p,health,stats,verify=False,allow_offline=False):
 def deliver(mode,project,version,src,approval,dest,health,stats,standalone=False):
  need(accessible,'项目目录不可读，须前台对账')
  peer_check='local'
- if node in ('pro','mini') and mode!='verify':
+ if node in ('secondary','primary') and mode!='verify':
   peer_check=peer.live(R,node)
  allow_offline=(peer_check=='offline_skipped')
  p=Path(approval).resolve(strict=True)
@@ -600,7 +600,7 @@ def deliver(mode,project,version,src,approval,dest,health,stats,standalone=False
    need(digest(temp/src.name)==snap['sha256'],'副本不符')
   health,stats=scan(True,True)
   need(accessible,'交付时项目目录不可读')
-  if node in ('pro','mini'):peer_check=peer.live(R,node)
+  if node in ('secondary','primary'):peer_check=peer.live(R,node)
   allow_offline=(peer_check=='offline_skipped')
   need(review(project,version,src,p,health,stats,allow_offline=allow_offline)==snap,'交付时状态变化')
   snap.update(project=project,mode=mode,at=time.time(),scope='仅反馈核对，另核技术、事实和发布授权',node=node,peer_check=peer_check)
@@ -638,7 +638,7 @@ def main(args):
  node=conf.get('node','local')
  op,*a=args
  if op=='peer-status':
-  need(node in ('mini','pro'),'未配置对端')
+  need(node in ('primary','secondary'),'未配置对端')
   h,st=scan(True)
   need(accessible,'无法核对手记')
   problems=set(h['项目异常'])
@@ -660,7 +660,7 @@ def main(args):
   root,project=resolve_project_path(a[0])
   c.execute('insert or ignore into paths values(?,?)',(project,str(root/'feedback.jsonl')))
   sid=os.environ.get('CODEX_THREAD_ID','')
-  if node in ('mini','pro') and re.fullmatch('[0-9a-f-]{36}',sid):
+  if node in ('primary','secondary') and re.fullmatch('[0-9a-f-]{36}',sid):
    key='codex-'+sha(sid.encode())[:12]
    if not c.execute('select 1 from binding where origin=?',(key,)).fetchone():
     c.execute('insert into tracks values(?,?,?) on conflict(origin,project) do update set ts=excluded.ts',(key,project,time.time()))

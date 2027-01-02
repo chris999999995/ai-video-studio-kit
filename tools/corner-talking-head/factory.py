@@ -6,7 +6,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT.parent/'能力引擎'))
+sys.path.insert(0,str(ROOT.parent/'capeng' if (ROOT.parent/'capeng').is_dir() else ROOT.parent/'capability-engine'))
 from capeng.plugins.video.subtitles import build_cues,write_srt
 from capeng.adapters.asr import MlxWhisperASR
 from capeng.plugins.l2.cache import Cache,digest

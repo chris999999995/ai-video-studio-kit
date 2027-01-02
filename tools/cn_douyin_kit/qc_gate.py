@@ -24,14 +24,19 @@ if _HERE not in sys.path:
 
 
 def _get_ffmpeg() -> str:
+    if os.environ.get("FFMPEG_BIN") and pathlib.Path(os.environ["FFMPEG_BIN"]).is_file():
+        return os.environ["FFMPEG_BIN"]
     ff_dir = os.environ.get("FFMPEG_DIR", "")
-    if ff_dir:
+    if ff_dir and pathlib.Path(f"{ff_dir}/ffmpeg").is_file():
         return f"{ff_dir}/ffmpeg"
+    for cand in ("/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg", shutil.which("ffmpeg"), "/opt/homebrew/bin/ffmpeg"):
+        if cand and pathlib.Path(cand).is_file():
+            return cand
     try:
         from cinetic_bridge import FFMPEG
         return FFMPEG
     except Exception:
-        return shutil.which("ffmpeg") or "ffmpeg"
+        return "ffmpeg"
 
 
 COMPLIANCE_PRESETS: dict[str, list[str]] = {
@@ -444,7 +449,7 @@ def _finish(mode, inputs, media, spec_file, timeline_file, report):
         _require(data.get("timeline", data) == report["timeline"], "时间轴已变")
     _require(not target.exists() and not target.is_symlink(), "须指定新目录")
     # review.py checks these digests again before its atomic handoff.
-    cmd = shutil.which("content-review") or str(pathlib.Path.home() / ".local/bin/content-review")
+    cmd = shutil.which("content-review") or os.environ.get("CONTENT_REVIEW_BIN", "content-review")
     env = dict(os.environ, CONTENT_REVIEW_EXPECTED_SHA256=sha,
                CONTENT_REVIEW_EXPECTED_PROOF=proof_sha)
     proc = subprocess.run([cmd, mode, project, version, str(media), str(proof), str(target)],
@@ -500,6 +505,12 @@ def inspect_existing(args, media, spec_file, timeline_file=None):
                 _require(k not in data or data[k] == report[k], "原报告与本次输入不符")
         report.update(timeline=timeline, timeline_sha256=timeline_hash(timeline))
         report.update(run_qc(media, spec, t_map=timeline) if media else check_spec(spec, timeline))
+        if media and (requested or (spec or {}).get("check_edit")):
+            from edit_integrity import inspect_edit
+            integrity = inspect_edit(_get_ffmpeg(), media, spec or {})
+            report["edit_integrity"] = integrity
+            if integrity["errors"]:
+                report["passed"] = False
         report["technical_passed"] = report["passed"]
         if not report["passed"]:
             return 1
